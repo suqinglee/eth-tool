@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>以太坊钱包工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 40px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: left;
+            color: #333;
+            margin-bottom: 20px;
+            margin-top: 0;
+            font-size: 24px;
+            font-weight: 600;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .section {
+            margin-bottom: 0;
+            padding: 0;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            margin-top: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 18px;
+            color: #2563eb;
+            transition: transform 0.3s, color 0.3s;
+            user-select: none;
+        }
+
+        .input-icon:hover {
+            transform: translateY(-50%) rotate(180deg);
+            color: #1d4ed8;
+        }
+
+        .input-icon:active {
+            transform: translateY(-50%) rotate(360deg);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"].with-icon {
+            padding-right: 40px;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:active {
+            background: #1e40af;
+        }
+
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 6px;
+            border-left: 4px solid #2563eb;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .result.error {
+            border-left-color: #dc2626;
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .result.success {
+            border-left-color: #16a34a;
+            color: #16a34a;
+            background: #f0fdf4;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #e5e7eb;
+            border-top: 2px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #1e40af;
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .input-with-button input {
+            flex: 1;
+        }
+
+        .input-with-button button {
+            padding: 8px 16px;
+            font-size: 12px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .terminal {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            height: 600px;
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .left-panel {
+            min-width: 0;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 20px;
+        }
+
+        .right-panel {
+            min-width: 0;
+        }
+
+        .tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 180px;
+            flex-shrink: 0;
+            height: fit-content;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s;
+            text-align: left;
+            border-radius: 4px;
+        }
+
+        .tab:hover {
+            color: #2563eb;
+            background: #f9fafb;
+        }
+
+        .tab.active {
+            color: #2563eb;
+            background: #eff6ff;
+            border-left-color: #2563eb;
+        }
+
+        .tab-content-wrapper {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .key-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .left-panel {
+                flex-direction: column;
+            }
+            
+            .tabs {
+                flex-direction: row;
+                width: 100%;
+                border-bottom: 2px solid #e5e7eb;
+                padding-bottom: 10px;
+            }
+            
+            .tab {
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .tab.active {
+                border-left-color: transparent;
+                border-bottom-color: #2563eb;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px 20px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+        }
+
+        .terminal-line {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .terminal-request {
+            color: #4ec9b0;
+        }
+
+        .terminal-response {
+            color: #ce9178;
+        }
+
+        .terminal-error {
+            color: #f48771;
+        }
+
+        .terminal-timestamp {
+            color: #858585;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 以太坊钱包工具</h1>
+
+        <!-- 顶部：私钥输入区域 -->
+        <div class="key-section">
+            <div class="input-group">
+                <label for="privateKey" style="font-weight: 600;">私钥（Private Key）:</label>
+                <input type="text" id="privateKey" placeholder="请输入私钥（0x开头的64位十六进制字符串）" value="0x1ed6e6ae3d98b403349aec196678fd922ef206c2c5354a63934b6c0768bbafde">
+            </div>
+            <div id="publicKeyResult"></div>
+            <div id="addressResult"></div>
+            <div class="input-group" style="margin-top: 15px;">
+                <label for="globalRpcUrl" style="font-weight: 600;">RPC URL:</label>
+                <input type="text" id="globalRpcUrl" placeholder="请输入 RPC URL" value="https://ethereum-sepolia-rpc.publicnode.com">
+            </div>
+        </div>
+
+        <!-- 主体：左右布局 -->
+        <div class="main-layout">
+            <!-- 左侧：标签 + 工具面板 -->
+            <div class="left-panel">
+                <!-- Tab 导航 -->
+                <div class="tabs">
+                    <button class="tab active" data-tab="balance">💰 查询余额</button>
+                    <button class="tab" data-tab="transaction">💸 发起交易</button>
+                    <button class="tab" data-tab="rlp">🔢 RLP编码</button>
+                    <button class="tab" data-tab="sign">✍️ 消息签名</button>
+                    <button class="tab" data-tab="converter">🔄 进制转换</button>
+                    <button class="tab" data-tab="ethwei">⚖️ ETH/Wei转换</button>
+                </div>
+
+                <!-- 工具内容 -->
+                <div class="tab-content-wrapper">
+                    <!-- 1. 查询余额 -->
+                    <div class="tab-content active" id="balance">
+                        <div class="section">
+                        <h2>💰 查询余额</h2>
+                        <div class="input-group">
+                            <label for="queryAddress">查询地址:</label>
+                            <input type="text" id="queryAddress" placeholder="请输入要查询的以太坊地址">
+                        </div>
+                        <div class="button-group">
+                            <button id="btnQueryBalance">查询余额</button>
+                            <button id="btnUseCalculatedAddress">使用上面计算的地址</button>
+                        </div>
+                        <div id="balanceResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. 发起交易 -->
+                    <div class="tab-content" id="transaction">
+                        <div class="section">
+                        <h2>💸 发起交易</h2>
+                        <div class="input-group">
+                            <label for="toAddress">接收地址（To）:</label>
+                            <div class="input-with-icon">
+                                <input type="text" id="toAddress" class="with-icon" placeholder="请输入接收地址">
+                                <span class="input-icon" id="btnRandomAddress" title="随机生成地址">🔄</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="amount">转账金额（ETH）:</label>
+                            <input type="text" id="amount" placeholder="例如: 0.001" value="0.001">
+                        </div>
+                        <div class="button-group">
+                            <button id="btnSendTransaction">发起交易</button>
+                        </div>
+                        <div id="transactionResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. RLP 编码 -->
+                    <div class="tab-content" id="rlp">
+                        <div class="section">
+                        <h2>🔢 RLP 编码</h2>
+                        <div class="info-box">
+                            输入交易原始数据，系统会自动转换为十六进制数组并进行 RLP 编码。可以点击"🔍 查询"按钮自动获取参数值。
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpFromAddress">From Address:</label>
+                            <input type="text" id="rlpFromAddress" placeholder="自动填充">
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpChainId">Chain ID:</label>
+                            <div class="input-with-button">
+                                <input type="text" id="rlpChainId" placeholder="点击查询获取">
+                                <button id="btnQueryChainId">🔍 查询</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpNonce">Nonce:</label>
+                            <div class="input-with-button">
+                                <input type="text" id="rlpNonce" placeholder="点击查询获取">
+                                <button id="btnQueryNonce">🔍 查询</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpMaxPriorityFeePerGas">Max Priority Fee Per Gas (wei):</label>
+                            <input type="text" id="rlpMaxPriorityFeePerGas" placeholder="点击下方按钮估算">
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpMaxFeePerGas">Max Fee Per Gas (wei):</label>
+                            <input type="text" id="rlpMaxFeePerGas" placeholder="点击下方按钮估算">
+                        </div>
+                        <div class="input-group">
+                            <button id="btnQueryGasFees" style="width: 100%;">🔍 估算 Gas 费用</button>
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpGas">Gas Limit:</label>
+                            <div class="input-with-button">
+                                <input type="text" id="rlpGas" placeholder="点击估算获取">
+                                <button id="btnQueryGas">🔍 估算</button>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpTo">To Address:</label>
+                            <div class="input-with-icon">
+                                <input type="text" id="rlpTo" class="with-icon" placeholder="请输入或点击生成">
+                                <span class="input-icon" id="btnRandomRlpAddress" title="随机生成地址">🔄</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpValue">Value (wei):</label>
+                            <input type="text" id="rlpValue" placeholder="请输入转账金额（wei）" value="100000000000000">
+                        </div>
+                        <div class="info-box" style="margin-top: 20px;">
+                            <strong>可选：追加签名</strong><br>
+                            填写以下字段将生成已签名交易，可直接用于 eth_sendRawTransaction
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpSigR">签名 r（可选）:</label>
+                            <input type="text" id="rlpSigR" placeholder="0x...">
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpSigS">签名 s（可选）:</label>
+                            <input type="text" id="rlpSigS" placeholder="0x...">
+                        </div>
+                        <div class="input-group">
+                            <label for="rlpSigYParity">签名 yParity（可选）:</label>
+                            <input type="text" id="rlpSigYParity" placeholder="0 或 1">
+                        </div>
+                        <div class="button-group">
+                            <button id="btnRlpEncode">转换并 RLP 编码</button>
+                            <button id="btnRlpClear">清空</button>
+                            <button id="btnClearTerminal">清空日志</button>
+                        </div>
+                        <div id="rlpResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. 消息签名 -->
+                    <div class="tab-content" id="sign">
+                        <div class="section">
+                        <h2>✍️ 消息签名</h2>
+                        <div class="info-box">
+                            输入原始消息，计算 Keccak256 哈希并使用全局私钥进行 ECDSA 签名
+                        </div>
+                        <div class="input-group">
+                            <label for="signMessage">原始消息:</label>
+                            <input type="text" id="signMessage" placeholder="请输入要签名的原始消息（如 RLP 编码结果）" style="font-family: 'Courier New', monospace; font-size: 13px;">
+                        </div>
+                        <div class="button-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <button id="btnCalcHash">🔢 计算哈希</button>
+                            <button id="btnSign">🔏 签名</button>
+                        </div>
+                        <div id="hashResult"></div>
+                        <div id="signResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- 5. 进制转换 -->
+                    <div class="tab-content" id="converter">
+                        <div class="section">
+                        <h2>🔄 进制转换</h2>
+                        <div class="info-box">
+                            十六进制与十进制相互转换
+                        </div>
+                        <div class="input-group">
+                            <label for="hexInput">十六进制（Hex）:</label>
+                            <input type="text" id="hexInput" placeholder="例如: 0x1a 或 1a">
+                        </div>
+                        <div class="input-group">
+                            <label for="decInput">十进制（Decimal）:</label>
+                            <input type="text" id="decInput" placeholder="例如: 26">
+                        </div>
+                        <div class="button-group">
+                            <button id="btnHexToDec">Hex → Dec</button>
+                            <button id="btnDecToHex">Dec → Hex</button>
+                            <button id="btnClearConverter">清空</button>
+                        </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. ETH/Wei 转换 -->
+                    <div class="tab-content" id="ethwei">
+                        <div class="section">
+                        <h2>⚖️ ETH/Wei 转换</h2>
+                        <div class="info-box">
+                            以太坊单位转换：1 ETH = 10<sup>18</sup> Wei
+                        </div>
+                        <div class="input-group">
+                            <label for="ethInput">ETH:</label>
+                            <input type="text" id="ethInput" placeholder="例如: 1.5">
+                        </div>
+                        <div class="input-group">
+                            <label for="weiInput">Wei:</label>
+                            <input type="text" id="weiInput" placeholder="例如: 1500000000000000000">
+                        </div>
+                        <div class="button-group">
+                            <button id="btnEthToWei">ETH → Wei</button>
+                            <button id="btnWeiToEth">Wei → ETH</button>
+                            <button id="btnClearEthWei">清空</button>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：终端面板 -->
+            <div class="right-panel">
+                <div class="terminal" id="rlpTerminal">
+                    <div style="color: #569cd6; margin-bottom: 10px; font-weight: bold;">📡 RPC 请求日志</div>
+                    <div id="rlpTerminalContent" style="color: #858585; font-style: italic;">等待操作...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入 viem 和相关库 -->
+    <script type="module">
+        // 从 CDN 导入 viem
+        import { createPublicClient, createWalletClient, http, parseEther } from 'https://esm.sh/viem@2.21.54';
+        import { privateKeyToAccount, generatePrivateKey } from 'https://esm.sh/viem@2.21.54/accounts';
+        import { sepolia } from 'https://esm.sh/viem@2.21.54/chains';
+        import { toRlp, numberToHex, keccak256 } from 'https://esm.sh/viem@2.21.54';
+        import { secp256k1 } from 'https://esm.sh/@noble/curves@1.6.0/secp256k1';
+
+        let calculatedAddress = '';
+        let terminalLogs = [];
+
+        // 添加终端日志
+        function addTerminalLog(type, content) {
+            const timestamp = new Date().toLocaleTimeString();
+            const contentDiv = document.getElementById('rlpTerminalContent');
+            
+            let colorClass = '';
+            let prefix = '';
+            
+            if (type === 'request') {
+                colorClass = 'terminal-request';
+                prefix = '➜ REQUEST';
+            } else if (type === 'response') {
+                colorClass = 'terminal-response';
+                prefix = '✓ RESPONSE';
+            } else if (type === 'error') {
+                colorClass = 'terminal-error';
+                prefix = '✗ ERROR';
+            }
+            
+            const logEntry = `
+                <div class="terminal-line">
+                    <div class="terminal-timestamp">[${timestamp}]</div>
+                    <div class="${colorClass}"><strong>${prefix}</strong></div>
+                    <pre style="margin: 4px 0; white-space: pre-wrap; word-break: break-all;">${content}</pre>
+                </div>
+            `;
+            
+            // 如果是第一次添加日志，清空"等待操作..."提示
+            if (contentDiv.textContent === '等待操作...') {
+                contentDiv.innerHTML = '';
+            }
+            
+            contentDiv.innerHTML += logEntry;
+            
+            // 自动滚动到底部
+            const terminalDiv = document.getElementById('rlpTerminal');
+            terminalDiv.scrollTop = terminalDiv.scrollHeight;
+        }
+
+        // 清空终端
+        function clearTerminal() {
+            document.getElementById('rlpTerminalContent').innerHTML = '<span style="color: #858585; font-style: italic;">等待操作...</span>';
+            terminalLogs = [];
+        }
+
+        // 格式化 JSON-RPC 请求为 curl 命令
+        function formatCurlCommand(rpcUrl, method, params) {
+            const body = {
+                jsonrpc: '2.0',
+                id: 1,
+                method: method,
+                params: params
+            };
+            
+            return `curl -X POST ${rpcUrl} \\
+  -H "Content-Type: application/json" \\
+  -d '${JSON.stringify(body, null, 2)}'`;
+        }
+
+        // 查询 Chain ID
+        async function queryChainId() {
+            const rpcUrl = document.getElementById('globalRpcUrl').value.trim();
+            
+            if (!rpcUrl) {
+                alert('请先输入 RPC URL');
+                return;
+            }
+            
+            try {
+                const curlCommand = formatCurlCommand(rpcUrl, 'eth_chainId', []);
+                addTerminalLog('request', curlCommand);
+                
+                const client = createPublicClient({
+                    transport: http(rpcUrl)
+                });
+                
+                const chainId = await client.request({ method: 'eth_chainId' });
+                const chainIdDecimal = parseInt(chainId, 16);
+                
+                const response = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: chainId
+                }, null, 2);
+                
+                addTerminalLog('response', response);
+                
+                document.getElementById('rlpChainId').value = chainIdDecimal;
+            } catch (error) {
+                addTerminalLog('error', error.message);
+            }
+        }
+
+        // 查询 Nonce
+        async function queryNonce() {
+            const rpcUrl = document.getElementById('globalRpcUrl').value.trim();
+            const address = document.getElementById('rlpFromAddress').value.trim();
+            
+            if (!rpcUrl) {
+                alert('请先输入 RPC URL');
+                return;
+            }
+            
+            if (!address) {
+                alert('请先输入 From Address');
+                return;
+            }
+            
+            try {
+                const curlCommand = formatCurlCommand(rpcUrl, 'eth_getTransactionCount', [address, 'pending']);
+                addTerminalLog('request', curlCommand);
+                
+                const client = createPublicClient({
+                    transport: http(rpcUrl)
+                });
+                
+                const nonce = await client.request({ 
+                    method: 'eth_getTransactionCount',
+                    params: [address, 'pending']
+                });
+                
+                const nonceDecimal = parseInt(nonce, 16);
+                
+                const response = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: nonce
+                }, null, 2);
+                
+                addTerminalLog('response', response);
+                
+                document.getElementById('rlpNonce').value = nonceDecimal;
+            } catch (error) {
+                addTerminalLog('error', error.message);
+            }
+        }
+
+        // 查询 Gas 费用
+        async function queryGasFees() {
+            const rpcUrl = document.getElementById('globalRpcUrl').value.trim();
+            
+            if (!rpcUrl) {
+                alert('请先输入 RPC URL');
+                return;
+            }
+            
+            try {
+                const client = createPublicClient({
+                    transport: http(rpcUrl)
+                });
+                
+                // 1. 查询最新区块获取 baseFeePerGas
+                const blockCurlCommand = formatCurlCommand(rpcUrl, 'eth_getBlockByNumber', ['latest', false]);
+                addTerminalLog('request', blockCurlCommand);
+                
+                const block = await client.request({ method: 'eth_getBlockByNumber', params: ['latest', false] });
+                
+                const blockResponse = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: {
+                        baseFeePerGas: block.baseFeePerGas,
+                        number: block.number
+                    }
+                }, null, 2);
+                
+                addTerminalLog('response', blockResponse);
+                
+                // 2. 查询推荐的 maxPriorityFeePerGas
+                const priorityFeeCurlCommand = formatCurlCommand(rpcUrl, 'eth_maxPriorityFeePerGas', []);
+                addTerminalLog('request', priorityFeeCurlCommand);
+                
+                const maxPriorityFeePerGasHex = await client.request({ 
+                    method: 'eth_maxPriorityFeePerGas'
+                });
+                
+                const priorityFeeResponse = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: maxPriorityFeePerGasHex
+                }, null, 2);
+                
+                addTerminalLog('response', priorityFeeResponse);
+                
+                // 使用 viem 的计算算法
+                const baseFeePerGas = BigInt(block.baseFeePerGas);
+                const maxPriorityFeePerGas = BigInt(maxPriorityFeePerGasHex);
+                
+                // viem 的 baseFeeMultiplier 默认值为 1.2
+                const baseFeeMultiplier = 1.2;
+                const decimals = baseFeeMultiplier.toString().split('.')[1]?.length ?? 0;
+                const denominator = 10 ** decimals;
+                
+                // viem 的 multiply 函数
+                const multiply = (base) => {
+                    return (base * BigInt(Math.ceil(baseFeeMultiplier * denominator))) / BigInt(denominator);
+                };
+                
+                const adjustedBaseFee = multiply(baseFeePerGas);
+                const maxFeePerGas = adjustedBaseFee + maxPriorityFeePerGas;
+                
+                // 在终端显示计算过程
+                const calculation = `💡 使用 viem 算法计算 maxFeePerGas：
+  
+  从 RPC 获取的数据：
+  baseFeePerGas = ${baseFeePerGas.toString()} wei (0x${baseFeePerGas.toString(16)})
+  maxPriorityFeePerGas = ${maxPriorityFeePerGas.toString()} wei (0x${maxPriorityFeePerGas.toString(16)})
+  
+  viem 计算公式：
+  maxFeePerGas = (baseFeePerGas × 1.2) + maxPriorityFeePerGas
+  
+  计算步骤：
+  1. baseFeeMultiplier = 1.2 (viem 默认值)
+  2. adjustedBaseFee = baseFeePerGas × 1.2
+                     = ${baseFeePerGas.toString()} × 1.2
+                     = ${adjustedBaseFee.toString()} wei
+  3. maxFeePerGas = adjustedBaseFee + maxPriorityFeePerGas
+                  = ${adjustedBaseFee.toString()} + ${maxPriorityFeePerGas.toString()}
+                  = ${maxFeePerGas.toString()} wei (0x${maxFeePerGas.toString(16)})
+  
+  说明：
+  • viem 使用 1.2 倍数而非 2 倍，更精确
+  • 1.2 倍足以应对 EIP-1559 的费用波动（每区块最多涨 12.5%）
+  • 实际支付：min(maxFeePerGas, baseFee + priorityFee)`;
+                
+                addTerminalLog('response', calculation);
+                
+                document.getElementById('rlpMaxPriorityFeePerGas').value = maxPriorityFeePerGas.toString();
+                document.getElementById('rlpMaxFeePerGas').value = maxFeePerGas.toString();
+            } catch (error) {
+                addTerminalLog('error', error.message);
+            }
+        }
+
+        // 估算 Gas Limit
+        async function queryGasLimit() {
+            const rpcUrl = document.getElementById('globalRpcUrl').value.trim();
+            const from = document.getElementById('rlpFromAddress').value.trim();
+            const to = document.getElementById('rlpTo').value.trim();
+            const value = document.getElementById('rlpValue').value.trim();
+            
+            if (!rpcUrl) {
+                alert('请先输入 RPC URL');
+                return;
+            }
+            
+            if (!from) {
+                alert('请先输入 From Address');
+                return;
+            }
+            
+            if (!to) {
+                alert('请先输入 To Address');
+                return;
+            }
+            
+            try {
+                const valueHex = value ? '0x' + BigInt(value).toString(16) : '0x0';
+                
+                const curlCommand = formatCurlCommand(rpcUrl, 'eth_estimateGas', [{
+                    from: from,
+                    to: to,
+                    value: valueHex
+                }]);
+                
+                addTerminalLog('request', curlCommand);
+                
+                const client = createPublicClient({
+                    transport: http(rpcUrl)
+                });
+                
+                const gas = await client.request({
+                    method: 'eth_estimateGas',
+                    params: [{
+                        from: from,
+                        to: to,
+                        value: valueHex
+                    }]
+                });
+                
+                const gasDecimal = parseInt(gas, 16);
+                
+                const response = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: gas
+                }, null, 2);
+                
+                addTerminalLog('response', response);
+                
+                document.getElementById('rlpGas').value = gasDecimal;
+            } catch (error) {
+                addTerminalLog('error', error.message);
+            }
+        }
+
+        // 实时计算公钥和地址
+        function updateKeyInfo() {
+            const privateKey = document.getElementById('privateKey').value.trim();
+            const publicKeyDiv = document.getElementById('publicKeyResult');
+            const addressDiv = document.getElementById('addressResult');
+
+            if (!privateKey) {
+                publicKeyDiv.innerHTML = '';
+                addressDiv.innerHTML = '';
+                calculatedAddress = '';
+                return;
+            }
+
+            try {
+                const account = privateKeyToAccount(privateKey);
+                const publicKey = account.publicKey;
+                calculatedAddress = account.address;
+                
+                publicKeyDiv.innerHTML = `<div style="margin-top: 10px; color: #333; font-size: 14px; font-family: 'Courier New', monospace;">
+                    <strong style="color: #555;">公钥:</strong> ${publicKey}
+                </div>`;
+                
+                addressDiv.innerHTML = `<div style="margin-top: 8px; color: #333; font-size: 14px; font-family: 'Courier New', monospace;">
+                    <strong style="color: #555;">地址:</strong> ${calculatedAddress}
+                </div>`;
+                
+                // 自动填充 RLP 编码的 From Address
+                document.getElementById('rlpFromAddress').value = calculatedAddress;
+            } catch (error) {
+                publicKeyDiv.innerHTML = '';
+                addressDiv.innerHTML = '';
+                calculatedAddress = '';
+            }
+        }
+
+        // 使用计算的地址
+        function useCalculatedAddress() {
+            if (calculatedAddress) {
+                document.getElementById('queryAddress').value = calculatedAddress;
+            } else {
+                const resultDiv = document.getElementById('balanceResult');
+                resultDiv.innerHTML = '<div class="result error">❌ 请先计算地址</div>';
+            }
+        }
+
+        // 查询余额
+        async function queryBalance() {
+            const rpcUrl = document.getElementById('globalRpcUrl').value.trim();
+            const address = document.getElementById('queryAddress').value.trim();
+            const resultDiv = document.getElementById('balanceResult');
+
+            if (!rpcUrl) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请输入 RPC URL</div>';
+                return;
+            }
+
+            if (!address) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请输入要查询的地址</div>';
+                return;
+            }
+
+            try {
+                // 显示加载状态
+                resultDiv.innerHTML = '<div class="result">⏳ 正在查询余额<span class="loading"></span></div>';
+
+                // 记录请求到终端
+                const curlCommand = formatCurlCommand(rpcUrl, 'eth_getBalance', [address, 'latest']);
+                addTerminalLog('request', curlCommand);
+
+                // 创建公共客户端
+                const client = createPublicClient({
+                    transport: http(rpcUrl)
+                });
+
+                // 查询余额
+                const balance = await client.getBalance({ 
+                    address: address 
+                });
+
+                // 记录响应到终端
+                const response = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: '0x' + balance.toString(16)
+                }, null, 2);
+                addTerminalLog('response', response);
+
+                // 将 wei 转换为 ETH
+                const ethBalance = Number(balance) / 1e18;
+
+                resultDiv.innerHTML = `<div class="result success">
+                    <div style="display: flex; margin-bottom: 8px;">
+                        <strong>ETH:&nbsp;</strong>
+                        <span>${ethBalance.toFixed(18)}</span>
+                    </div>
+                    <div style="display: flex;">
+                        <strong>Wei:&nbsp;</strong>
+                        <span>${balance.toString()}</span>
+                    </div>
+                </div>`;
+            } catch (error) {
+                addTerminalLog('error', error.message);
+                resultDiv.innerHTML = `<div class="result error">❌ 查询失败: ${error.message}</div>`;
+            }
+        }
+
+        // 随机生成地址（发起交易）
+        function generateRandomAddress() {
+            try {
+                // 生成随机私钥
+                const randomPrivateKey = generatePrivateKey();
+                // 从私钥获取账户和地址
+                const randomAccount = privateKeyToAccount(randomPrivateKey);
+                // 填入接收地址输入框
+                document.getElementById('toAddress').value = randomAccount.address;
+            } catch (error) {
+                alert('生成地址失败: ' + error.message);
+            }
+        }
+
+        // 随机生成地址（RLP编码）
+        function generateRandomRlpAddress() {
+            try {
+                // 生成随机私钥
+                const randomPrivateKey = generatePrivateKey();
+                // 从私钥获取账户和地址
+                const randomAccount = privateKeyToAccount(randomPrivateKey);
+                // 填入RLP To地址输入框
+                document.getElementById('rlpTo').value = randomAccount.address;
+            } catch (error) {
+                alert('生成地址失败: ' + error.message);
+            }
+        }
+
+        // 发起交易
+        async function sendTransaction() {
+            const privateKey = document.getElementById('privateKey').value.trim();
+            const toAddress = document.getElementById('toAddress').value.trim();
+            const amount = document.getElementById('amount').value.trim();
+            const rpcUrl = document.getElementById('globalRpcUrl').value.trim();
+            const resultDiv = document.getElementById('transactionResult');
+
+            // 验证输入
+            if (!privateKey) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请输入私钥</div>';
+                return;
+            }
+
+            if (!toAddress) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请输入接收地址</div>';
+                return;
+            }
+
+            if (!amount || isNaN(parseFloat(amount))) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请输入有效的转账金额</div>';
+                return;
+            }
+
+            if (!rpcUrl) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请输入 RPC URL</div>';
+                return;
+            }
+
+            try {
+                // 显示准备状态
+                resultDiv.innerHTML = '<div class="result">📝 准备交易<span class="loading"></span></div>';
+
+                // 创建账户
+                const account = privateKeyToAccount(privateKey);
+
+                // 创建钱包客户端
+                const walletClient = createWalletClient({
+                    account,
+                    chain: sepolia,
+                    transport: http(rpcUrl)
+                });
+
+                // 创建公共客户端用于查询
+                const publicClient = createPublicClient({
+                    chain: sepolia,
+                    transport: http(rpcUrl)
+                });
+
+                // 准备交易参数
+                const valueInWei = parseEther(amount);
+                
+                // 获取必要的交易参数
+                const [nonce, gasPrice, chainId, gasEstimate] = await Promise.all([
+                    publicClient.getTransactionCount({ address: account.address, blockTag: 'pending' }),
+                    publicClient.estimateFeesPerGas(),
+                    publicClient.getChainId(),
+                    publicClient.estimateGas({
+                        account: account.address,
+                        to: toAddress,
+                        value: valueInWei
+                    })
+                ]);
+
+                // 构建交易请求
+                const transaction = {
+                    to: toAddress,
+                    value: valueInWei,
+                    nonce: nonce,
+                    chainId: chainId,
+                    gas: gasEstimate,
+                    maxFeePerGas: gasPrice.maxFeePerGas,
+                    maxPriorityFeePerGas: gasPrice.maxPriorityFeePerGas
+                };
+
+                // 显示发送状态
+                resultDiv.innerHTML = `<div class="result">
+                    <div style="margin-bottom: 8px;">🚀 发送交易中<span class="loading"></span></div>
+                    <div style="font-size: 12px; color: #666;">From: ${account.address}</div>
+                    <div style="font-size: 12px; color: #666;">To: ${toAddress}</div>
+                    <div style="font-size: 12px; color: #666;">Amount: ${amount} ETH</div>
+                </div>`;
+
+                // 签名交易
+                const signedTx = await account.signTransaction(transaction);
+
+                // 记录 eth_sendRawTransaction 请求到终端
+                const sendRawTxCurl = formatCurlCommand(rpcUrl, 'eth_sendRawTransaction', [signedTx]);
+                addTerminalLog('request', sendRawTxCurl);
+
+                // 发送已签名的交易
+                const hash = await publicClient.request({
+                    method: 'eth_sendRawTransaction',
+                    params: [signedTx]
+                });
+
+                // 记录交易哈希到终端
+                const sendTxResponse = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: hash
+                }, null, 2);
+                addTerminalLog('response', sendTxResponse);
+
+                // 显示等待确认状态
+                resultDiv.innerHTML = `<div class="result">
+                    <div style="margin-bottom: 8px;">⏳ 等待确认<span class="loading"></span></div>
+                    <div style="margin-bottom: 8px;"><strong>交易哈希:</strong></div>
+                    <div style="word-break: break-all; font-size: 12px; margin-bottom: 8px;">${hash}</div>
+                    <div style="font-size: 12px; color: #666;">From: ${account.address}</div>
+                    <div style="font-size: 12px; color: #666;">To: ${toAddress}</div>
+                    <div style="font-size: 12px; color: #666;">Amount: ${amount} ETH</div>
+                </div>`;
+
+                // 记录等待交易回执请求
+                const receiptCurlCommand = formatCurlCommand(rpcUrl, 'eth_getTransactionReceipt', [hash]);
+                addTerminalLog('request', receiptCurlCommand);
+
+                // 等待交易确认
+                const receipt = await publicClient.waitForTransactionReceipt({ hash });
+
+                // 记录交易回执响应
+                const receiptResponse = JSON.stringify({
+                    jsonrpc: '2.0',
+                    id: 1,
+                    result: {
+                        transactionHash: receipt.transactionHash,
+                        blockNumber: '0x' + receipt.blockNumber.toString(16),
+                        gasUsed: '0x' + receipt.gasUsed.toString(16),
+                        status: receipt.status
+                    }
+                }, null, 2);
+                addTerminalLog('response', receiptResponse);
+
+                // 显示交易结果
+                if (receipt.status === 'success') {
+                    resultDiv.innerHTML = `<div class="result success">
+                        <div style="margin-bottom: 12px;">✅ 交易成功！</div>
+                        <div style="margin-bottom: 8px;"><strong>交易哈希:</strong></div>
+                        <div style="word-break: break-all; font-size: 12px; margin-bottom: 12px;">${hash}</div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>From:</span>
+                            <span style="font-size: 11px;">${account.address.slice(0, 10)}...${account.address.slice(-8)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>To:</span>
+                            <span style="font-size: 11px;">${toAddress.slice(0, 10)}...${toAddress.slice(-8)}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>Amount:</span>
+                            <span>${amount} ETH</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>Block:</span>
+                            <span>${receipt.blockNumber}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>Gas Used:</span>
+                            <span>${receipt.gasUsed.toString()}</span>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <a href="https://sepolia.etherscan.io/tx/${hash}" target="_blank" style="color: #667eea; text-decoration: none;">
+                                🔍 在 Etherscan 上查看
+                            </a>
+                        </div>
+                    </div>`;
+                } else {
+                    addTerminalLog('error', '交易失败，状态: ' + receipt.status);
+                    resultDiv.innerHTML = `<div class="result error">
+                        ❌ 交易失败<br>
+                        <strong>交易哈希:</strong><br>${hash}
+                    </div>`;
+                }
+            } catch (error) {
+                addTerminalLog('error', error.message);
+                resultDiv.innerHTML = `<div class="result error">❌ 交易失败: ${error.message}</div>`;
+            }
+        }
+
+        // RLP 编码
+        async function rlpEncode() {
+            const resultDiv = document.getElementById('rlpResult');
+
+            try {
+                // 读取表单数据
+                const chainId = document.getElementById('rlpChainId').value.trim();
+                const nonce = document.getElementById('rlpNonce').value.trim();
+                const maxPriorityFeePerGas = document.getElementById('rlpMaxPriorityFeePerGas').value.trim();
+                const maxFeePerGas = document.getElementById('rlpMaxFeePerGas').value.trim();
+                const gas = document.getElementById('rlpGas').value.trim();
+                const to = document.getElementById('rlpTo').value.trim();
+                const value = document.getElementById('rlpValue').value.trim();
+
+                // 验证必填字段
+                if (!chainId || !nonce || !maxPriorityFeePerGas || !maxFeePerGas || !gas || !to || !value) {
+                    resultDiv.innerHTML = '<div class="result error">❌ 请填写所有必填字段</div>';
+                    return;
+                }
+
+                // 读取可选的签名字段
+                const sigR = document.getElementById('rlpSigR').value.trim();
+                const sigS = document.getElementById('rlpSigS').value.trim();
+                const sigYParity = document.getElementById('rlpSigYParity').value.trim();
+                
+                // 判断是否追加签名
+                const hasSig = sigR && sigS && sigYParity;
+
+                // 步骤1：在终端显示原始输入
+                const step1 = `📥 步骤1：原始输入（简单 ETH 转账）${hasSig ? ' + 签名' : ''}
+
+Chain ID: ${chainId}
+Nonce: ${nonce}
+Max Priority Fee: ${maxPriorityFeePerGas} wei
+Max Fee: ${maxFeePerGas} wei
+Gas Limit: ${gas}
+To: ${to}
+Value: ${value} wei (${(Number(value) / 1e18).toFixed(4)} ETH)
+Data: 0x (空数据)
+Access List: [] (空列表)${hasSig ? `
+
+📝 签名组件：
+r: ${sigR}
+s: ${sigS}
+yParity: ${sigYParity}` : ''}`;
+                
+                addTerminalLog('request', step1);
+
+                // 转换为十六进制数组
+                const hexArray = [
+                    numberToHex(BigInt(chainId)),
+                    nonce === '0' ? '0x' : numberToHex(BigInt(nonce)),
+                    maxPriorityFeePerGas === '0' ? '0x' : numberToHex(BigInt(maxPriorityFeePerGas)),
+                    maxFeePerGas === '0' ? '0x' : numberToHex(BigInt(maxFeePerGas)),
+                    gas === '0' ? '0x' : numberToHex(BigInt(gas)),
+                    to,
+                    value === '0' ? '0x' : numberToHex(BigInt(value)),
+                    '0x', // data 固定为 0x（简单转账）
+                    [] // accessList 为空数组
+                ];
+
+                // 如果有签名，追加到数组末尾
+                if (hasSig) {
+                    // yParity 转换为 hex
+                    const yParityHex = sigYParity === '0' ? '0x' : numberToHex(1);
+                    hexArray.push(yParityHex);
+                    hexArray.push(sigR);
+                    hexArray.push(sigS);
+                }
+
+                // 步骤2：在终端显示十六进制数组
+                const step2 = `🔄 步骤2：转换为十六进制数组${hasSig ? '（含签名）' : ''}
+
+[
+  "${hexArray[0]}", // chainId
+  "${hexArray[1]}", // nonce
+  "${hexArray[2]}", // maxPriorityFeePerGas
+  "${hexArray[3]}", // maxFeePerGas
+  "${hexArray[4]}", // gas
+  "${hexArray[5]}", // to
+  "${hexArray[6]}", // value
+  "${hexArray[7]}", // data
+  []${hasSig ? `, // accessList
+  "${hexArray[9]}", // yParity
+  "${hexArray[10]}", // r
+  "${hexArray[11]}"  // s` : ' // accessList'}
+]`;
+                
+                addTerminalLog('response', step2);
+
+                // RLP 编码
+                const encoded = toRlp(hexArray);
+                
+                // 步骤3：在终端显示 RLP 编码结果
+                const step3 = `🔢 步骤3：RLP 编码${hasSig ? '（含签名）' : ''}
+
+${encoded}
+
+长度: ${encoded.length} 字符 (${(encoded.length - 2) / 2} 字节)`;
+                
+                addTerminalLog('response', step3);
+                
+                // 添加 EIP-1559 类型前缀
+                const withPrefix = '0x02' + encoded.slice(2);
+
+                // 步骤4：在终端显示添加前缀后的结果
+                const step4 = `🏷️ 步骤4：添加 EIP-1559 类型前缀 (0x02)
+
+${withPrefix}
+
+长度: ${withPrefix.length} 字符 (${(withPrefix.length - 2) / 2} 字节)${hasSig ? '\n\n✅ 这是已签名的完整交易，可直接用于 eth_sendRawTransaction' : '\n\n💡 这是未签名的 RLP 编码结果，可复制到消息签名工具进行签名'}`;
+                
+                addTerminalLog('response', step4);
+
+                if (hasSig) {
+                    // 如果有签名，直接显示可用于 eth_sendRawTransaction 的参数
+                    const step5 = `✅ eth_sendRawTransaction 参数
+
+${withPrefix}
+
+这是完整的已签名交易，可以直接广播到网络`;
+                    
+                    addTerminalLog('response', step5);
+
+                    // 左侧显示已签名交易
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✅ 已签名交易生成完成</strong><br>
+                            <div style="margin: 12px 0;">
+                                <strong>eth_sendRawTransaction 参数:</strong><br>
+                                <div style="margin: 8px 0; padding: 12px; background: #d4edda; border: 1px solid #28a745; border-radius: 4px; word-break: break-all; font-family: 'Courier New', monospace; font-size: 13px;">
+                                    ${withPrefix}
+                                </div>
+                            </div>
+                            <div style="margin-top: 12px; font-size: 12px; color: #666;">
+                                💡 详细编码过程请查看右侧终端
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // 左侧显示未签名的 RLP 编码结果
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✅ RLP 编码完成（未签名交易）</strong><br>
+                            <div style="margin: 12px 0;">
+                                <strong>RLP 编码结果:</strong><br>
+                                <div style="margin: 8px 0; padding: 12px; background: #e7f3ff; border: 1px solid #2196F3; border-radius: 4px; word-break: break-all; font-family: 'Courier New', monospace; font-size: 13px;">
+                                    ${withPrefix}
+                                </div>
+                            </div>
+                            <div style="margin-top: 12px; font-size: 12px; color: #666;">
+                                💡 详细编码过程请查看右侧终端<br>
+                                💡 复制此结果到消息签名工具进行签名，或填写下方签名字段生成已签名交易
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                addTerminalLog('error', error.message);
+                resultDiv.innerHTML = `<div class="result error">❌ 编码失败: ${error.message}</div>`;
+            }
+        }
+
+        // 清空 RLP 表单
+        function clearRlpForm() {
+            document.getElementById('rlpFromAddress').value = '';
+            document.getElementById('rlpChainId').value = '';
+            document.getElementById('rlpNonce').value = '';
+            document.getElementById('rlpMaxPriorityFeePerGas').value = '';
+            document.getElementById('rlpMaxFeePerGas').value = '';
+            document.getElementById('rlpGas').value = '';
+            document.getElementById('rlpTo').value = '';
+            document.getElementById('rlpValue').value = '';
+            document.getElementById('rlpSigR').value = '';
+            document.getElementById('rlpSigS').value = '';
+            document.getElementById('rlpSigYParity').value = '';
+            document.getElementById('rlpResult').innerHTML = '';
+        }
+
+        // 计算 Keccak256 哈希
+        function calculateHash() {
+            const message = document.getElementById('signMessage').value.trim();
+            const hashResultDiv = document.getElementById('hashResult');
+
+            if (!message) {
+                hashResultDiv.innerHTML = '<div class="result error">❌ 请输入原始消息</div>';
+                return;
+            }
+
+            // 验证消息格式（应该是 0x 开头的十六进制）
+            if (!message.startsWith('0x')) {
+                hashResultDiv.innerHTML = '<div class="result error">❌ 消息必须是 0x 开头的十六进制字符串</div>';
+                return;
+            }
+
+            try {
+                const hash = keccak256(message);
+                
+                // 在终端显示哈希计算过程
+                const logMessage = `🔢 计算 Keccak256 哈希
+
+输入消息 (${(message.length - 2) / 2} 字节):
+${message}
+
+输出哈希 (32 字节):
+${hash}`;
+                
+                addTerminalLog('request', logMessage);
+                
+                // 显示哈希结果
+                hashResultDiv.innerHTML = `
+                    <div class="result success" style="margin-top: 15px;">
+                        <strong>✅ Keccak256 哈希</strong><br>
+                        <div style="margin: 8px 0; padding: 12px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; word-break: break-all; font-family: 'Courier New', monospace; font-size: 13px;">
+                            ${hash}
+                        </div>
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            💡 这个 32 字节哈希可用于下方签名
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                hashResultDiv.innerHTML = `<div class="result error">❌ 计算哈希失败: ${error.message}</div>`;
+            }
+        }
+
+        // 签名哈希
+        async function signHash() {
+            const hashResultDiv = document.getElementById('hashResult');
+            const privateKey = document.getElementById('privateKey').value.trim(); // 使用全局私钥
+            const resultDiv = document.getElementById('signResult');
+
+            // 从哈希结果中提取哈希值
+            let hash = '';
+            const hashDisplay = hashResultDiv.querySelector('.result.success div[style*="Courier"]');
+            if (hashDisplay) {
+                hash = hashDisplay.textContent.trim();
+            }
+
+            if (!hash) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请先计算哈希</div>';
+                return;
+            }
+
+            if (!privateKey) {
+                resultDiv.innerHTML = '<div class="result error">❌ 请先在顶部输入私钥</div>';
+                return;
+            }
+
+            // 验证哈希格式
+            if (!hash.startsWith('0x') || hash.length !== 66) {
+                resultDiv.innerHTML = '<div class="result error">❌ 哈希格式错误，必须是 0x 开头的 32 字节（66个字符）</div>';
+                return;
+            }
+
+            try {
+                // 使用 secp256k1 进行签名
+                const { r, s, recovery } = secp256k1.sign(
+                    hash.slice(2), // 移除 0x 前缀
+                    privateKey.slice(2), // 移除 0x 前缀
+                    { lowS: true }
+                );
+
+                // 转换为标准格式
+                const signature = {
+                    r: '0x' + r.toString(16).padStart(64, '0'),
+                    s: '0x' + s.toString(16).padStart(64, '0'),
+                    v: recovery ? 28n : 27n,
+                    yParity: recovery
+                };
+                
+                // 在终端显示签名过程
+                const logMessage = `🔏 ECDSA 签名（secp256k1）
+
+输入哈希:
+${hash}
+
+使用私钥签名...
+
+签名结果:
+r:       ${signature.r}
+s:       ${signature.s}
+v:       ${signature.v}
+yParity: ${signature.yParity}`;
+                
+                addTerminalLog('response', logMessage);
+                
+                // 自动填充到 RLP 编码工具的签名字段
+                document.getElementById('rlpSigR').value = signature.r;
+                document.getElementById('rlpSigS').value = signature.s;
+                document.getElementById('rlpSigYParity').value = signature.yParity;
+                
+                // 只显示签名结果
+                resultDiv.innerHTML = `
+                    <div style="margin-top: 15px; padding: 15px; background: #f5f5f5; border-radius: 6px; overflow-x: auto;">
+                        <pre style="margin: 0; font-family: 'Courier New', monospace; font-size: 13px; color: #333; white-space: pre; line-height: 1.8;">r:      ${signature.r}
+s:      ${signature.s}
+v:      ${signature.v}
+yParity: ${signature.yParity}</pre>
+                    </div>
+                    <div style="margin-top: 12px; padding: 10px; background: #d4edda; border: 1px solid #28a745; border-radius: 4px; font-size: 12px; color: #155724;">
+                        ✅ 签名已自动填充到 RLP 编码工具，可返回该工具生成已签名交易
+                    </div>
+                `;
+            } catch (error) {
+                addTerminalLog('error', error.message);
+                resultDiv.innerHTML = `<div class="result error">❌ 签名失败: ${error.message}</div>`;
+            }
+        }
+
+        // 十六进制转十进制
+        function hexToDec() {
+            const hexInput = document.getElementById('hexInput').value.trim();
+            
+            if (!hexInput) {
+                alert('请输入十六进制数');
+                return;
+            }
+            
+            try {
+                // 移除 0x 前缀（如果有）
+                const hex = hexInput.startsWith('0x') ? hexInput.slice(2) : hexInput;
+                
+                // 转换为十进制
+                const decimal = BigInt('0x' + hex).toString();
+                
+                // 更新十进制输入框
+                document.getElementById('decInput').value = decimal;
+            } catch (error) {
+                alert('转换失败: ' + error.message);
+            }
+        }
+
+        // 十进制转十六进制
+        function decToHex() {
+            const decInput = document.getElementById('decInput').value.trim();
+            
+            if (!decInput) {
+                alert('请输入十进制数');
+                return;
+            }
+            
+            try {
+                // 转换为十六进制
+                const hex = BigInt(decInput).toString(16);
+                
+                // 更新十六进制输入框
+                document.getElementById('hexInput').value = '0x' + hex;
+            } catch (error) {
+                alert('转换失败: ' + error.message);
+            }
+        }
+
+        // 清空进制转换
+        function clearConverter() {
+            document.getElementById('hexInput').value = '';
+            document.getElementById('decInput').value = '';
+        }
+
+        // ETH 转 Wei
+        function ethToWei() {
+            const ethInput = document.getElementById('ethInput').value.trim();
+            
+            if (!ethInput) {
+                alert('请输入 ETH 数量');
+                return;
+            }
+            
+            try {
+                // 使用 parseEther 转换
+                const wei = parseEther(ethInput);
+                
+                // 更新 Wei 输入框
+                document.getElementById('weiInput').value = wei.toString();
+            } catch (error) {
+                alert('转换失败: ' + error.message);
+            }
+        }
+
+        // Wei 转 ETH
+        function weiToEth() {
+            const weiInput = document.getElementById('weiInput').value.trim();
+            
+            if (!weiInput) {
+                alert('请输入 Wei 数量');
+                return;
+            }
+            
+            try {
+                // 转换为 ETH（Wei / 10^18）
+                const eth = (BigInt(weiInput) / BigInt(1e9)) / BigInt(1e9);
+                const remainder = BigInt(weiInput) % BigInt(1e18);
+                
+                // 精确计算，保留小数
+                let ethValue;
+                if (remainder === 0n) {
+                    ethValue = eth.toString();
+                } else {
+                    // 将Wei转换为ETH字符串，保留完整精度
+                    const weiStr = weiInput.padStart(18, '0');
+                    const integerPart = weiStr.slice(0, -18) || '0';
+                    const decimalPart = weiStr.slice(-18).replace(/0+$/, '');
+                    ethValue = decimalPart ? `${integerPart}.${decimalPart}` : integerPart;
+                }
+                
+                // 更新 ETH 输入框
+                document.getElementById('ethInput').value = ethValue;
+            } catch (error) {
+                alert('转换失败: ' + error.message);
+            }
+        }
+
+        // 清空 ETH/Wei 转换
+        function clearEthWei() {
+            document.getElementById('ethInput').value = '';
+            document.getElementById('weiInput').value = '';
+        }
+
+        // Tab 切换功能
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // 移除所有活动状态
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    // 添加当前活动状态
+                    tab.classList.add('active');
+                    const tabId = tab.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        // 等待 DOM 加载完成后初始化
+        async function init() {
+            // 绑定事件监听器
+            // 私钥输入实时更新
+            document.getElementById('privateKey').addEventListener('input', updateKeyInfo);
+
+            document.getElementById('btnUseCalculatedAddress').addEventListener('click', useCalculatedAddress);
+            document.getElementById('btnQueryBalance').addEventListener('click', queryBalance);
+            document.getElementById('btnRandomAddress').addEventListener('click', generateRandomAddress);
+
+            // RLP 编码相关
+            document.getElementById('btnRandomRlpAddress').addEventListener('click', generateRandomRlpAddress);
+            document.getElementById('btnQueryChainId').addEventListener('click', queryChainId);
+            document.getElementById('btnQueryNonce').addEventListener('click', queryNonce);
+            document.getElementById('btnQueryGasFees').addEventListener('click', queryGasFees);
+            document.getElementById('btnQueryGas').addEventListener('click', queryGasLimit);
+            document.getElementById('btnRlpEncode').addEventListener('click', rlpEncode);
+            document.getElementById('btnRlpClear').addEventListener('click', clearRlpForm);
+            document.getElementById('btnClearTerminal').addEventListener('click', clearTerminal);
+
+            // 签名相关
+            document.getElementById('btnCalcHash').addEventListener('click', calculateHash);
+            document.getElementById('btnSign').addEventListener('click', signHash);
+
+            // 交易相关
+            document.getElementById('btnSendTransaction').addEventListener('click', sendTransaction);
+
+            // 进制转换相关
+            document.getElementById('btnHexToDec').addEventListener('click', hexToDec);
+            document.getElementById('btnDecToHex').addEventListener('click', decToHex);
+            document.getElementById('btnClearConverter').addEventListener('click', clearConverter);
+
+            // ETH/Wei 转换相关
+            document.getElementById('btnEthToWei').addEventListener('click', ethToWei);
+            document.getElementById('btnWeiToEth').addEventListener('click', weiToEth);
+            document.getElementById('btnClearEthWei').addEventListener('click', clearEthWei);
+
+            // 初始化 Tabs
+            initTabs();
+
+            // 页面加载时计算一次（如果有默认值）
+            // 延迟执行确保所有模块加载完成
+            setTimeout(() => {
+                updateKeyInfo();
+            }, 100);
+
+            console.log('✅ 以太坊钱包工具已加载完成！');
+        }
+
+        // 执行初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
